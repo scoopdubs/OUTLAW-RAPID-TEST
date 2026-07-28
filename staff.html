@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Outlaw Sports & Rapid Rent | Staff Dashboard</title>
+<style>
+  :root{
+    --ink:#141516;
+    --ink-soft:#63696d;
+    --paper:#ffffff;
+    --bg:#f2f1ee;
+    --line:#e3e0d8;
+    --red:#c8351f;
+    --pine:#2f4a3c;
+    --pine-bg:#e9f2ec;
+    --amber:#b3790a;
+    --amber-bg:#fbf1de;
+    --blue:#2454a3;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;}
+
+  /* AUTH GATE */
+  .auth-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink);padding:20px;}
+  .auth-box{background:#fff;border-radius:var(--radius);padding:34px 32px;max-width:360px;width:100%;}
+  .auth-brand{font-weight:800;color:var(--ink);font-size:1rem;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .auth-brand span{display:block;font-size:.68rem;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:3px;}
+  .auth-box h3{font-size:1.1rem;margin-bottom:6px;}
+  .auth-box .hint{color:var(--ink-soft);font-size:.86rem;margin-bottom:18px;}
+  .auth-row{display:flex;gap:10px;}
+  .auth-row input{flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:1rem;min-width:0;}
+  .auth-error{display:none;color:var(--red);font-size:.82rem;margin-top:10px;}
+  .auth-error.show{display:block;}
+
+  /* SIDEBAR */
+  .sidebar{background:var(--ink);color:#c8cbcd;padding:22px 0;}
+  .sidebar .brand{padding:0 22px 22px;font-weight:800;color:#fff;font-size:1.05rem;border-bottom:1px solid #2a2c2e;margin-bottom:16px;}
+  .sidebar .brand span{display:block;font-size:.68rem;font-weight:600;color:#888d90;text-transform:uppercase;letter-spacing:.06em;margin-top:3px;}
+  .sidebar nav a{display:flex;align-items:center;gap:10px;padding:11px 22px;font-size:.86rem;font-weight:600;border-left:3px solid transparent;cursor:pointer;}
+  .sidebar nav a.active{background:#212325;color:#fff;border-color:var(--red);}
+  .sidebar nav a:hover{color:#fff;}
+  .sidebar .ic{font-size:1rem;width:18px;text-align:center;}
+
+  /* MAIN */
+  main{padding:30px 40px 60px;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .topline h1{font-size:1.5rem;}
+  .topline .user{font-size:.82rem;color:var(--ink-soft);font-weight:600;}
+  .subtext{color:var(--ink-soft);font-size:.92rem;margin-bottom:28px;}
+
+  /* STEP TRACKER */
+  .steps-bar{display:flex;align-items:center;gap:0;margin-bottom:30px;}
+  .steps-bar .st{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;}
+  .steps-bar .circle{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--line);color:var(--ink-soft);font-weight:800;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .steps-bar .st.done .circle{background:var(--pine);border-color:var(--pine);color:#fff;}
+  .steps-bar .st.current .circle{background:var(--red);border-color:var(--red);color:#fff;}
+  .steps-bar .label{font-size:.85rem;font-weight:700;color:var(--ink-soft);}
+  .steps-bar .st.done .label,.steps-bar .st.current .label{color:var(--ink);}
+  .steps-bar .line{flex:1;height:2px;background:var(--line);margin:0 10px;}
+  .steps-bar .line.done{background:var(--pine);}
+
+  /* CARD */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:26px;}
+  .card h3{font-size:1.05rem;margin-bottom:4px;}
+  .card .hint{color:var(--ink-soft);font-size:.86rem;margin-bottom:20px;}
+
+  /* DROPZONE */
+  .dropzone{border:2px dashed #c7c1b3;border-radius:var(--radius);padding:44px 20px;text-align:center;background:#fafaf8;cursor:pointer;transition:.15s;}
+  .dropzone:hover,.dropzone.hover{background:#f4f2ec;border-color:var(--pine);}
+  .dropzone .ic{font-size:2.4rem;margin-bottom:12px;}
+  .dropzone strong{display:block;font-size:1rem;margin-bottom:6px;}
+  .dropzone p{color:var(--ink-soft);font-size:.85rem;margin-bottom:18px;}
+  .dropzone .types{font-size:.74rem;color:#9a968a;margin-top:14px;}
+
+  /* UPLOAD LIST */
+  .uploads{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+  .upload-row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:#fafaf8;border:1px solid var(--line);border-radius:8px;}
+  .upload-row .fic{font-size:1.3rem;}
+  .upload-row .meta{flex:1;}
+  .upload-row .fname{font-weight:700;font-size:.88rem;}
+  .upload-row .fsub{font-size:.76rem;color:var(--ink-soft);}
+  .chip{font-size:.72rem;font-weight:800;padding:5px 11px;border-radius:20px;white-space:nowrap;border:none;}
+  .chip.ok{background:var(--pine-bg);color:var(--pine);}
+  .chip.review{background:var(--amber-bg);color:var(--amber);}
+  .chip.working{background:#eef1f6;color:var(--blue);}
+  .bar-track{width:110px;height:6px;background:#e6e2d8;border-radius:6px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--pine);transition:width .4s;}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:.86rem;}
+  thead th{text-align:left;color:var(--ink-soft);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:0 10px 10px;border-bottom:1px solid var(--line);}
+  tbody td{padding:12px 10px;border-bottom:1px solid #f0eee8;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  .prod-cell{display:flex;align-items:center;gap:10px;}
+  .swatch{width:38px;height:38px;border-radius:6px;flex:0 0 auto;background-size:cover;background-position:center;color:#fff;font-size:.55rem;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;}
+  .sw1{background:linear-gradient(135deg,#2f4a3c,#3f6350);}
+  .sw2{background:linear-gradient(135deg,#c8351f,#8f2415);}
+  .sw3{background:linear-gradient(135deg,#1c1e20,#3a3d40);}
+  .sw4{background:linear-gradient(135deg,#e0a039,#b97e26);}
+  .sw5{background:#dcd7c9;color:#8b8676;}
+  .pname{font-weight:700;}
+  .psub{font-size:.76rem;color:var(--ink-soft);}
+  .rowstatus{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.78rem;}
+  .rowstatus.ok{color:var(--pine);}
+  .rowstatus.review{color:var(--amber);}
+  .mini-btn{font-size:.74rem;font-weight:700;padding:5px 10px;border-radius:5px;border:1px solid var(--line);background:#fff;cursor:pointer;}
+  .mini-btn:hover{border-color:var(--ink);}
+  .detail-row td{background:#fafaf8;font-size:.82rem;color:var(--ink-soft);padding:14px 10px;}
+  .detail-row{display:none;}
+  .detail-row.open{display:table-row;}
+
+  /* SUMMARY BAR */
+  .summary{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;border-radius:var(--radius);padding:22px 28px;flex-wrap:wrap;gap:16px;}
+  .summary .stats{display:flex;gap:34px;flex-wrap:wrap;}
+  .summary .stats div strong{display:block;font-size:1.3rem;}
+  .summary .stats div span{font-size:.72rem;color:#a9adaf;text-transform:uppercase;letter-spacing:.05em;}
+  .btn{display:inline-block;padding:12px 22px;border-radius:6px;font-weight:700;font-size:.88rem;cursor:pointer;border:none;}
+  .btn-primary{background:var(--red);color:#fff;}
+  .btn-primary:disabled{background:#5c5f61;cursor:default;}
+  .btn-ghost{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;}
+
+  /* TIME SAVED CALLOUT */
+  .callout{display:flex;gap:14px;align-items:center;background:var(--pine-bg);border:1px solid #cfe0d5;border-radius:var(--radius);padding:16px 20px;margin-bottom:26px;}
+  .callout .ic{font-size:1.4rem;}
+  .callout strong{color:var(--pine);}
+  .callout span{color:#3a5346;font-size:.86rem;}
+
+  .fallback-note{margin-top:16px;font-size:.82rem;color:var(--ink-soft);background:#fafaf8;border:1px solid var(--line);border-radius:8px;padding:12px 16px;}
+
+  /* DASHBOARD */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:26px;}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;}
+  .stat-card .num{font-size:1.8rem;font-weight:800;}
+  .stat-card .lbl{font-size:.78rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+  .activity-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0eee8;font-size:.86rem;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-row .when{color:var(--ink-soft);font-size:.78rem;}
+
+  /* SETTINGS */
+  .feed-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f0eee8;}
+  .feed-row:last-child{border-bottom:none;}
+  .feed-row .fbrand{font-weight:700;font-size:.92rem;}
+  .feed-row .fsource{font-size:.78rem;color:var(--ink-soft);}
+
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{display:none;}
+    main{padding:20px;}
+    table{display:block;overflow-x:auto;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div class="auth-gate" id="authGate">
+  <div class="auth-box">
+    <div class="auth-brand">OUTLAW SPORTS &amp; RAPID RENT<span>Staff Back Office</span></div>
+    <h3>Enter Staff Password</h3>
+    <p class="hint">Any active staff password works. Ask a manager if you don't have one.</p>
+    <div class="auth-row">
+      <input type="password" id="authInput" placeholder="Password" autocomplete="off">
+      <button class="btn btn-primary" onclick="checkAuth()">Unlock</button>
+    </div>
+    <p id="authError" class="auth-error">Incorrect password, try again.</p>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
+  <aside class="sidebar">
+    <div class="brand">OUTLAW SPORTS<span>Admin / Back Office</span></div>
+    <nav id="sideNav">
+      <a data-panel="dashboard">🏠 <span>Dashboard</span></a>
+      <a data-panel="tickets">🎫 <span>Service Tickets</span></a>
+      <a data-panel="upload" class="active">📥 <span>Upload Inventory</span></a>
+      <a data-panel="products">🛍️ <span>Products</span></a>
+      <a data-panel="fleet">🎿 <span>Rentals Fleet</span></a>
+      <a data-panel="tradeins">🏷️ <span>JR Trade Ins</span></a>
+      <a data-panel="settings">⚙️ <span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <main>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="panel" data-panel="dashboard">
+      <div class="topline"><h1>Dashboard</h1><div class="user">Outlaw Sports & Rapid Rent · Staff</div></div>
+      <p class="subtext">Snapshot of what's synced and what needs attention.</p>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num">412</div><div class="lbl">Products Live</div></div>
+        <div class="stat-card"><div class="num">268</div><div class="lbl">Rental Fleet Items</div></div>
+        <div class="stat-card"><div class="num">1</div><div class="lbl">Needs Review</div></div>
+        <div class="stat-card"><div class="num">2 min</div><div class="lbl">Since Last Sync</div></div>
+      </div>
+      <div class="card">
+        <h3>Recent Activity</h3>
+        <p class="hint">What the last few uploads did, automatically.</p>
+        <div class="activity-row"><span>elan_fall_invoice.pdf → 82 of 84 products published</span><span class="when">2 min ago</span></div>
+        <div class="activity-row"><span>nordica_stock.csv → 31 of 31 products published</span><span class="when">2 min ago</span></div>
+        <div class="activity-row"><span>3 JR trade ins processed, $410 credit issued</span><span class="when">Yesterday</span></div>
+        <div class="activity-row"><span>Rentals Fleet count updated from morning count sheet</span><span class="when">Yesterday</span></div>
+      </div>
+    </section>
+
+    <!-- ================= UPLOAD INVENTORY ================= -->
+    <section class="panel active" data-panel="upload">
+      <div class="topline">
+        <h1>Upload Inventory</h1>
+        <div class="user">Outlaw Sports & Rapid Rent · Staff</div>
+      </div>
+      <p class="subtext">Drop in the invoice or inventory sheet you already have. No per item data entry.</p>
+
+      <div class="steps-bar">
+        <div class="st done" data-jump="uploadCard"><div class="circle">✓</div><div class="label">1. Upload</div></div>
+        <div class="line done"></div>
+        <div class="st current" data-jump="matchCard"><div class="circle">2</div><div class="label">Auto Match</div></div>
+        <div class="line"></div>
+        <div class="st" data-jump="publishCard"><div class="circle">3</div><div class="label">Review &amp; Publish</div></div>
+      </div>
+
+      <div class="callout">
+        <div class="ic">⏱</div>
+        <div><strong>Time saved on this batch:</strong> <span>~11 hours of photography &amp; manual listing → about 3 minutes of review.</span></div>
+      </div>
+
+      <div class="card" id="uploadCard">
+        <h3>Step 1 — Drop your file in</h3>
+        <p class="hint">Supplier invoices (PDF), packing slips, POS exports, or a plain spreadsheet — whatever you already have on hand.</p>
+        <div class="dropzone" id="dropzone" onclick="simulateUpload()">
+          <div class="ic">📄</div>
+          <strong>Drag a file here, or click to browse</strong>
+          <p>Accepts PDF, CSV, and XLSX</p>
+          <div class="btn btn-primary" style="display:inline-block;">Choose File</div>
+          <div class="types">e.g. elan_fall_invoice.pdf · nordica_stock.csv · handwritten_count.xlsx</div>
+        </div>
+
+        <div class="uploads" id="uploadsList">
+          <div class="upload-row">
+            <div class="fic">📎</div>
+            <div class="meta">
+              <div class="fname">elan_fall_invoice.pdf</div>
+              <div class="fsub">Uploaded 2 min ago · 84 line items found</div>
+            </div>
+            <span class="chip ok">✓ Matched 82/84</span>
+          </div>
+          <div class="upload-row">
+            <div class="fic">📎</div>
+            <div class="meta">
+              <div class="fname">nordica_stock.csv</div>
+              <div class="fsub">Uploaded 2 min ago · 31 line items found</div>
+            </div>
+            <span class="chip ok">✓ Matched 31/31</span>
+          </div>
+          <div class="upload-row" id="processingRow">
+            <div class="fic">📎</div>
+            <div class="meta">
+              <div class="fname">salomon_packing_slip.jpg</div>
+              <div class="fsub" id="processingSub">Reading with OCR…</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="processingBar" style="width:70%;"></div></div>
+            <span class="chip working" id="processingChip">Processing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="matchCard">
+        <h3>Step 2 — Auto matched products</h3>
+        <p class="hint">Each line was matched to the brand's own product photo, description and price. Only items the system couldn't confidently match need a look. Click a row to see the match detail; try "Search Catalog" on the flagged item.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Scanned Line</th>
+              <th>Matched Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="matchrow" data-detail="d1">
+              <td><div class="pname">ELAN RIPSTICK 94 2025</div><div class="psub">SKU EL RS94 182</div></td>
+              <td><div class="prod-cell"><div class="swatch sw1">ELAN</div><div><div class="pname">Ripstick 94 All Mountain Ski</div><div class="psub">Photo + description pulled from Elan</div></div></div></td>
+              <td>4</td>
+              <td>$649</td>
+              <td><span class="rowstatus ok">✓ Ready</span></td>
+              <td><button class="mini-btn" onclick="toggleDetail('d1')">View</button></td>
+            </tr>
+            <tr class="detail-row" id="d1"><td colspan="6">Matched via Elan's dealer product feed. Photo, description and MSRP pulled automatically on {upload}. Quantity of 4 comes from the invoice line, not from Elan's stock.</td></tr>
+
+            <tr class="matchrow" data-detail="d2">
+              <td><div class="pname">NORDICA SPORTMACHINE3 130</div><div class="psub">SKU NR SM3 130</div></td>
+              <td><div class="prod-cell"><div class="swatch sw2">NRD</div><div><div class="pname">Sportmachine 3 Ski Boot</div><div class="psub">Photo + description pulled from Nordica</div></div></div></td>
+              <td>2</td>
+              <td>$429</td>
+              <td><span class="rowstatus ok">✓ Ready</span></td>
+              <td><button class="mini-btn" onclick="toggleDetail('d2')">View</button></td>
+            </tr>
+            <tr class="detail-row" id="d2"><td colspan="6">Matched via structured product data on Nordica's site (schema.org listing) for SKU NR SM3 130.</td></tr>
+
+            <tr class="matchrow" data-detail="d3">
+              <td><div class="pname">SALOMON QST BDG</div><div class="psub">SKU SLM QST B</div></td>
+              <td><div class="prod-cell"><div class="swatch sw3">SLM</div><div><div class="pname">QST Snowboard Bindings</div><div class="psub">Photo + description pulled from Salomon</div></div></div></td>
+              <td>6</td>
+              <td>$319</td>
+              <td><span class="rowstatus ok">✓ Ready</span></td>
+              <td><button class="mini-btn" onclick="toggleDetail('d3')">View</button></td>
+            </tr>
+            <tr class="detail-row" id="d3"><td colspan="6">Matched via Salomon's dealer product feed for SKU SLM QST B.</td></tr>
+
+            <tr class="matchrow" id="flaggedRow">
+              <td><div class="pname">MRKR GRFN13 — used</div><div class="psub" id="flaggedSub">SKU not recognized</div></td>
+              <td><div class="prod-cell"><div class="swatch sw5" id="flaggedSwatch">?</div><div><div class="pname" id="flaggedName">No confident match</div><div class="psub" id="flaggedDesc">Couldn't find this SKU in Marker's catalog</div></div></div></td>
+              <td>1</td>
+              <td id="flaggedPrice">—</td>
+              <td><span class="rowstatus review" id="flaggedStatus">⚠ Needs review</span></td>
+              <td><button class="mini-btn" id="flaggedBtn" onclick="resolveFlagged()">Search Catalog</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="fallback-note">
+          <strong>No invoice for something new?</strong> Add a one off item manually — brand, product link, SKU, and count — and it'll match the same way. Only needed for the odd item that doesn't come through an invoice.
+        </div>
+      </div>
+
+      <div class="summary" id="publishCard">
+        <div class="stats">
+          <div><strong id="statProcessed">115</strong><span>Items Processed</span></div>
+          <div><strong id="statMatched">113</strong><span>Auto Matched</span></div>
+          <div><strong id="statReview">1</strong><span>Needs Review</span></div>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <a href="javascript:void(0)" class="btn btn-ghost">Save Draft</a>
+          <button class="btn btn-primary" id="publishBtn" onclick="publishItems()">Publish 113 to Website →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRODUCTS ================= -->
+    <section class="panel" data-panel="products">
+      <div class="topline"><h1>Products</h1><div class="user">Outlaw Sports & Rapid Rent · Staff</div></div>
+      <p class="subtext">Everything currently live on the site, synced from uploaded invoices.</p>
+      <div class="card">
+        <table>
+          <thead><tr><th>Product</th><th>Brand</th><th>Qty</th><th>Price</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td><div class="prod-cell"><div class="swatch sw1">ELAN</div><div class="pname">Ripstick 94 All Mountain Ski</div></div></td><td>Elan</td><td>4</td><td>$649</td><td>elan_fall_invoice.pdf</td></tr>
+            <tr><td><div class="prod-cell"><div class="swatch sw2">NRD</div><div class="pname">Sportmachine 3 Ski Boot</div></div></td><td>Nordica</td><td>2</td><td>$429</td><td>nordica_stock.csv</td></tr>
+            <tr><td><div class="prod-cell"><div class="swatch sw3">SLM</div><div class="pname">QST Snowboard Bindings</div></div></td><td>Salomon</td><td>6</td><td>$319</td><td>elan_fall_invoice.pdf</td></tr>
+            <tr><td><div class="prod-cell"><div class="swatch sw4">MRK</div><div class="pname">Griffon 13 ID Bindings (Used)</div></div></td><td>Marker</td><td>1</td><td>$149</td><td>Manual entry</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= RENTALS FLEET ================= -->
+    <section class="panel" data-panel="fleet">
+      <div class="topline"><h1>Rentals Fleet</h1><div class="user">Outlaw Sports & Rapid Rent · Staff</div></div>
+      <p class="subtext">Internal counts only — the public Rentals page never shows live stock, since it's walk in, first come.</p>
+      <div class="card">
+        <table>
+          <thead><tr><th>Category</th><th>Total Units</th><th>Last Count</th></tr></thead>
+          <tbody>
+            <tr><td>Junior Ski Package</td><td>34</td><td>This morning</td></tr>
+            <tr><td>Recreational Ski Package</td><td>28</td><td>This morning</td></tr>
+            <tr><td>Adult Snowboard Package</td><td>16</td><td>This morning</td></tr>
+            <tr><td>Snowshoes</td><td>20</td><td>Yesterday</td></tr>
+            <tr><td>Ice Skates</td><td>60</td><td>Yesterday</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= JR TRADE-INS ================= -->
+    <section class="panel" data-panel="tradeins">
+      <div class="topline"><h1>JR Trade Ins</h1><div class="user">Outlaw Sports & Rapid Rent · Staff</div></div>
+      <p class="subtext">Recent trade in program activity.</p>
+      <div class="card">
+        <table>
+          <thead><tr><th>Date</th><th>Item Traded</th><th>Original Price</th><th>Credit Applied</th><th>Applied To</th></tr></thead>
+          <tbody>
+            <tr><td>Jul 23</td><td>Junior skis, 110cm</td><td>$220</td><td>$110</td><td>New 130cm package</td></tr>
+            <tr><td>Jul 23</td><td>Junior boots, size 22</td><td>$140</td><td>$70</td><td>New size 24 boots</td></tr>
+            <tr><td>Jul 21</td><td>Junior snowboard, 105cm</td><td>$260</td><td>$130</td><td>New 120cm board</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= SERVICE TICKETS ================= -->
+    <section class="panel" data-panel="tickets">
+      <div class="topline"><h1>Service Tickets</h1><div class="user">Outlaw Sports & Rapid Rent · Staff</div></div>
+      <p class="subtext">Mark tags ready here. Customers check their own tag number from the site chat, so this replaces the phone status calls.</p>
+
+      <div id="ticketsContent">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <h3>Open Tickets</h3>
+            <button class="mini-btn" onclick="loadTickets()">🔄 Refresh</button>
+          </div>
+          <p class="hint">Tap Mark Ready when a tune or fitting is done. Customers see the update next time they check their tag online. This list also refreshes on its own every few seconds.</p>
+          <table>
+            <thead><tr><th>Tag #</th><th>Item</th><th>Dropped Off</th><th>Status</th><th></th></tr></thead>
+            <tbody id="ticketRows"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>New Ticket</h3>
+          <p class="hint">Add a tag number when gear is dropped off at the counter.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="newTagNum" placeholder="Tag #" style="width:100px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;">
+            <input type="text" id="newTagItem" placeholder="Item (e.g. Skis, full tune)" style="flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;">
+            <button class="btn btn-primary" onclick="addTicket()">Add Ticket</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="panel" data-panel="settings">
+      <div class="topline"><h1>Settings</h1><div class="user">Outlaw Sports & Rapid Rent · Staff</div></div>
+      <p class="subtext">Brand data connections used for auto matching.</p>
+      <div class="card">
+        <h3>Brand Feeds</h3>
+        <p class="hint">How each brand's photos, descriptions and prices get pulled in.</p>
+        <div class="feed-row"><div><div class="fbrand">Elan</div><div class="fsource">Dealer product feed</div></div><span class="chip ok">✓ Connected</span></div>
+        <div class="feed-row"><div><div class="fbrand">Nordica</div><div class="fsource">Structured page data</div></div><span class="chip ok">✓ Connected</span></div>
+        <div class="feed-row"><div><div class="fbrand">Salomon</div><div class="fsource">Dealer product feed</div></div><span class="chip ok">✓ Connected</span></div>
+        <div class="feed-row"><div><div class="fbrand">Marker</div><div class="fsource">No feed yet</div></div><span class="chip review">⚠ Manual entry only</span></div>
+        <div class="feed-row"><div><div class="fbrand">Dalbello</div><div class="fsource">Structured page data</div></div><span class="chip ok">✓ Connected</span></div>
+        <div class="feed-row"><div><div class="fbrand">Giro / Smith</div><div class="fsource">No feed yet</div></div><span class="chip review">⚠ Manual entry only</span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ---- Sidebar tab switching ----
+  var navLinks = document.querySelectorAll('#sideNav a');
+  var panels = document.querySelectorAll('.panel');
+  navLinks.forEach(function(link){
+    link.addEventListener('click', function(){
+      var target = link.getAttribute('data-panel');
+      navLinks.forEach(function(l){ l.classList.remove('active'); });
+      link.classList.add('active');
+      panels.forEach(function(p){
+        p.classList.toggle('active', p.getAttribute('data-panel') === target);
+      });
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // ---- Step tracker jumps to relevant card within Upload Inventory ----
+  document.querySelectorAll('.steps-bar .st').forEach(function(step){
+    step.addEventListener('click', function(){
+      var id = step.getAttribute('data-jump');
+      var el = document.getElementById(id);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // ---- Simulate dropping a new file in ----
+  function simulateUpload(){
+    var dz = document.getElementById('dropzone');
+    dz.classList.add('hover');
+    setTimeout(function(){ dz.classList.remove('hover'); }, 400);
+    var sub = document.getElementById('processingSub');
+    var bar = document.getElementById('processingBar');
+    var chip = document.getElementById('processingChip');
+    if(chip.textContent.trim() === 'Processing'){
+      sub.textContent = 'Matched 27 of 29 line items…';
+      bar.style.width = '100%';
+      setTimeout(function(){
+        chip.textContent = '✓ Matched 27/29';
+        chip.classList.remove('working');
+        chip.classList.add('ok');
+        sub.textContent = 'Uploaded just now · 29 line items found';
+      }, 700);
+    }
+  }
+
+  // ---- Toggle a matched row's detail ----
+  function toggleDetail(id){
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  // ---- Resolve the flagged Marker row ----
+  function resolveFlagged(){
+    document.getElementById('flaggedSwatch').className = 'swatch sw4';
+    document.getElementById('flaggedSwatch').textContent = 'MRK';
+    document.getElementById('flaggedName').textContent = 'Griffon 13 ID Bindings (Used)';
+    document.getElementById('flaggedDesc').textContent = 'Matched manually from Marker’s catalog page';
+    document.getElementById('flaggedSub').textContent = 'SKU MRK GRFN13 U';
+    document.getElementById('flaggedPrice').textContent = '$149';
+    var status = document.getElementById('flaggedStatus');
+    status.textContent = '✓ Ready';
+    status.classList.remove('review');
+    status.classList.add('ok');
+    var btn = document.getElementById('flaggedBtn');
+    btn.textContent = 'Matched';
+    btn.disabled = true;
+
+    document.getElementById('statReview').textContent = '0';
+    document.getElementById('statMatched').textContent = '114';
+    document.getElementById('publishBtn').textContent = 'Publish 114 to Website →';
+  }
+
+  // ---- Publish button ----
+  function publishItems(){
+    var btn = document.getElementById('publishBtn');
+    var count = document.getElementById('statMatched').textContent;
+    btn.textContent = 'Publishing…';
+    btn.disabled = true;
+    setTimeout(function(){
+      btn.textContent = '✓ Published ' + count + ' Items';
+    }, 900);
+  }
+
+  // ---- Service Tickets ----
+  // All reads and writes go through the ticket API. The staff password
+  // is checked by the server, never in this page.
+  var staffKey = '';
+  var tickets = [];
+  var ticketsPollTimer = null;
+
+  function staffHeaders(extra){
+    var h = extra || {};
+    h['X-Staff-Key'] = staffKey;
+    return h;
+  }
+
+  function loadTickets(){
+    var rows = document.getElementById('ticketRows');
+    fetch('/api/list', {headers: staffHeaders()})
+      .then(function(r){
+        if(!r.ok) throw new Error('server');
+        return r.json();
+      })
+      .then(function(data){ tickets = data; renderTickets(); })
+      .catch(function(){
+        if(rows) rows.innerHTML = '<tr><td colspan="5">Could not reach the ticket system. Check your connection and try Refresh.</td></tr>';
+      });
+  }
+
+  function renderTickets(){
+    var rows = document.getElementById('ticketRows');
+    if(!rows) return;
+    if(!tickets.length){
+      rows.innerHTML = '<tr><td colspan="5">No open tickets yet. Add the first one below.</td></tr>';
+      return;
+    }
+    rows.innerHTML = '';
+    tickets.forEach(function(t){
+      var tr = document.createElement('tr');
+
+      var tdTag = document.createElement('td');
+      tdTag.textContent = '#' + t.tag;
+      tr.appendChild(tdTag);
+
+      var tdItem = document.createElement('td');
+      tdItem.textContent = t.item;
+      tr.appendChild(tdItem);
+
+      var tdDropped = document.createElement('td');
+      tdDropped.textContent = t.dropped;
+      tr.appendChild(tdDropped);
+
+      var tdStatus = document.createElement('td');
+      var statusSpan = document.createElement('span');
+      if(t.status === 'ready'){
+        statusSpan.className = 'rowstatus ok';
+        statusSpan.textContent = '✓ Ready';
+      } else {
+        statusSpan.className = 'rowstatus review';
+        statusSpan.textContent = '⏳ In Progress';
+      }
+      tdStatus.appendChild(statusSpan);
+      tr.appendChild(tdStatus);
+
+      var tdBtn = document.createElement('td');
+      var btn = document.createElement('button');
+      btn.className = 'mini-btn';
+      if(t.status === 'ready'){
+        btn.disabled = true;
+        btn.textContent = 'Done';
+      } else {
+        btn.textContent = 'Mark Ready';
+        btn.addEventListener('click', function(){ markReady(t.tag); });
+      }
+      tdBtn.appendChild(btn);
+      tr.appendChild(tdBtn);
+
+      rows.appendChild(tr);
+    });
+  }
+
+  function markReady(tag){
+    fetch('/api/ready', {
+      method: 'POST',
+      headers: staffHeaders({'Content-Type': 'application/json'}),
+      body: JSON.stringify({tag: tag})
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(data.tickets){ tickets = data.tickets; renderTickets(); }
+        else if(data.error){ alert(data.error); }
+      })
+      .catch(function(){ alert('Could not reach the ticket system.'); });
+  }
+
+  function addTicket(){
+    var num = document.getElementById('newTagNum').value.trim();
+    var item = document.getElementById('newTagItem').value.trim();
+    if(!num || !item) return;
+    fetch('/api/add', {
+      method: 'POST',
+      headers: staffHeaders({'Content-Type': 'application/json'}),
+      body: JSON.stringify({tag: num, item: item})
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(data.error){ alert(data.error); return; }
+        tickets = data.tickets;
+        document.getElementById('newTagNum').value = '';
+        document.getElementById('newTagItem').value = '';
+        renderTickets();
+      })
+      .catch(function(){ alert('Could not reach the ticket system.'); });
+  }
+
+  // ---- Full dashboard login. Any one of up to 3 staff passwords works;
+  // the server (not this page) decides which passwords are valid. ----
+  function enterDashboard(){
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('appRoot').style.display = '';
+    loadTickets();
+    if(!ticketsPollTimer){
+      ticketsPollTimer = setInterval(loadTickets, 5000);
+    }
+  }
+
+  function checkAuth(){
+    var input = document.getElementById('authInput');
+    var val = input.value.trim();
+    var errorEl = document.getElementById('authError');
+    errorEl.classList.remove('show');
+    if(!val) return;
+    fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({password: val})
+    })
+      .then(function(r){
+        if(r.ok){ staffKey = val; enterDashboard(); }
+        else {
+          errorEl.textContent = 'Incorrect password, try again.';
+          errorEl.classList.add('show');
+        }
+      })
+      .catch(function(){
+        errorEl.textContent = 'Could not reach the login system. Check your connection and try again.';
+        errorEl.classList.add('show');
+      });
+  }
+
+  (function(){
+    var input = document.getElementById('authInput');
+    if(input){
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter') checkAuth();
+      });
+      input.focus();
+    }
+  })();
+</script>
+
+</body>
+</html>
